@@ -4,7 +4,7 @@
 -- Updates only adyen_creditmemo.status and adyen_order_payment.total_refunded.
 -- Every UPDATE must report exactly 1 changed row. If one reports 0, the table
 -- changed since the export: keep ROLLBACK and export again.
--- Dry run only: run on a copy of the database, keep ROLLBACK, never use on a live shop.
+-- Run on a copy first. Edit ROLLBACK to COMMIT only after review.
 START TRANSACTION;
 -- order 900000101: mark refused credit memo 101 as FAILED
 UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 101 AND pspreference = 'INVREF101' AND amount = 34.0000 AND status = 'COMPLETED';
@@ -25,7 +25,7 @@ UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 1142 AND psprefe
 -- order 900000114: adyen_order_payment 4114 total_refunded 35.0000 minus refused 35.0000
 UPDATE adyen_order_payment SET total_refunded = 0.0000 WHERE entity_id = 4114 AND pspreference = 'INVPAY114' AND total_refunded = 35.0000;
 -- order 900000117: mark refused credit memo 117 as FAILED
-UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 117 AND pspreference = 'INVCASE117' AND amount = 34.0000 AND status = 'COMPLETED';
+UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 117 AND pspreference = 'INVDND117' AND amount = 34.0000 AND status = 'COMPLETED';
 -- order 900000117: adyen_order_payment 4117 total_refunded 34.0000 minus refused 34.0000
 UPDATE adyen_order_payment SET total_refunded = 0.0000 WHERE entity_id = 4117 AND pspreference = 'INVPAY117' AND total_refunded = 34.0000;
 -- order 900000119: mark refused credit memo 119 as FAILED
@@ -37,7 +37,7 @@ UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 120 AND psprefer
 -- order 900000120: adyen_order_payment 4120 total_refunded 22.0000 minus refused 22.0000
 UPDATE adyen_order_payment SET total_refunded = 0.0000 WHERE entity_id = 4120 AND pspreference = 'INVPAY120' AND total_refunded = 22.0000;
 -- order 900000121: mark refused credit memo 121 as FAILED
-UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 121 AND pspreference = 'INVCASE121' AND amount = 34.0000 AND status = 'COMPLETED';
+UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 121 AND pspreference = 'INVDND121' AND amount = 34.0000 AND status = 'COMPLETED';
 -- order 900000121: adyen_order_payment 4121 total_refunded 68.0000 minus refused 34.0000
 UPDATE adyen_order_payment SET total_refunded = 34.0000 WHERE entity_id = 4121 AND pspreference = 'INVPAY121' AND total_refunded = 68.0000;
 -- order 900000123: mark refused credit memo 123 as FAILED

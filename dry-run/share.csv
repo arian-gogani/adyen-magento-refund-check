@@ -1,0 +1,28 @@
+row,amount,currency,order_state,memo_status,verdict,reason_code,look_up
+2,34.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+3,20.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+4,20.0000,EUR,processing,COMPLETED,leave alone,refund_succeeded,nothing
+5,34.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+6,not confirmed,EUR,processing,WAITING_FOR_WEBHOOK,leave alone,waiting_for_webhook,nothing
+7,50.0000,EUR,complete,COMPLETED,leave alone,refund_succeeded,nothing
+8,25.0000,EUR,complete,FAILED,leave alone,memo_already_failed,nothing
+9,12.0000,USD,processing,COMPLETED,unclear,success_empty:other,"Adyen Customer Area, this refund: refused or paid? The export leaves success empty."
+10,40.0000,EUR,processing,COMPLETED,unclear,refund_failed_event:refund_failed,Ask Adyen whether the shopper was paid before changing anything.
+11,18.5000,GBP,processing,COMPLETED,unclear,untested_event:other,"Adyen Customer Area, this refund: what happened to it? The event in the export is not a plain REFUND."
+12,not confirmed,EUR,processing,COMPLETED,leave alone,no_notification,nothing
+13,10.0000,EUR,processing,COMPLETED,unclear,several_notifications,"Adyen Customer Area, this refund: how often was it booked? Several notifications share its reference."
+14,14.0000,EUR,processing,COMPLETED,unclear,notification_original_reference_empty:insufficient_funds,"Adyen Customer Area, this refund: which payment does it belong to?"
+15,16.0000,EUR,processing,COMPLETED,unclear,original_reference_differs:insufficient_funds,"Adyen Customer Area, this refund: which payment does it belong to? Memo and notification disagree."
+16,20.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+17,15.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+18,0.0000,EUR,processing,COMPLETED,unclear,memo_amount_not_positive:insufficient_funds,Check the amount of the credit memo in the export.
+19,11.0000,EUR,closed,COMPLETED,unclear,total_not_explained:insufficient_funds,"Adyen Customer Area, this payment: what was refunded in total? The total in the table does not fit the credit memos (added twice, refund without memo, dispute, or exports of different days)."
+20,34.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+21,41.5000,EUR,processing,COMPLETED,leave alone,refund_succeeded,nothing
+22,34.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+23,22.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+24,34.0000,EUR,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+25,34.0000,EUR,processing,COMPLETED,leave alone,refund_succeeded,nothing
+26,34.0000,EUR,processing,COMPLETED,unclear,total_not_explained:insufficient_funds,"Adyen Customer Area, this payment: what was refunded in total? The total in the table does not fit the credit memos (added twice, refund without memo, dispute, or exports of different days)."
+27,3400.0000,JPY,processing,COMPLETED,safe,refused_added_once:insufficient_funds,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
+28,not confirmed,EUR,processing,COMPLETED,unclear,amount_or_unit_differs:insufficient_funds,Compare the amount of the credit memo with the amount of the notification.

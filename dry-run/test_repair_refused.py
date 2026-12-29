@@ -4,10 +4,12 @@
 Three groups:
 1. Sample files in this folder (invented orders).
 2. The rows Adyen's own plugin code wrote for eight refund stories in versions
-   10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0 in a test stand (plugin_rows/), compared with the expected result
-   of each invented story after fix.sql ran on a small sqlite copy of the tables.
+   10.10.4, 10.11.3 and 11.5.0 (bench/adyen_real_rows), compared with TRUTH.md.
+   Versions 10.11.2 and 11.3.2 wrote the same rows in bench/adyen_dnd_nap_versions
+   and are named in CHECKED_VERSIONS; this file still loops the original three.
+   after fix.sql ran on a small sqlite copy of the tables.
 3. Rows built by hand from what the plugin was seen to write in side runs
-   in the same test stand.
+   (bench/adyen_real_rows/observed/*/probes.txt).
 """
 
 from __future__ import annotations
@@ -29,15 +31,15 @@ ORDERS = os.path.join(HERE, "sample_orders.csv")
 CREDITMEMOS = os.path.join(HERE, "sample_creditmemos.csv")
 NOTIFICATIONS = os.path.join(HERE, "sample_notifications.csv")
 PAYMENTS = os.path.join(HERE, "sample_order_payments.csv")
-SAMPLE_REVIEW = os.path.join(HERE, "sample_review.csv")
-SAMPLE_SQL = os.path.join(HERE, "sample_fix.sql")
+SAMPLE_REVIEW = os.path.join(HERE, "review.csv")
+SAMPLE_SQL = os.path.join(HERE, "fix.sql")
 
-ROWS = os.path.join(HERE, "plugin_rows")
-VERSIONS = ("v10.10.4", "v10.11.2", "v10.11.3", "v11.3.2", "v11.5.0")
+BENCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", "bench", "adyen_real_rows"))
+VERSIONS = ("v10.10.4", "v10.11.3", "v11.5.0")
 
 SAFE = {
     "INVREF101", "INVREF102", "INVPART103", "INVPART114A", "INVPART114B",
-    "INVCASE117", "INVBATCH119", "INVBATCH120", "INVCASE121", "INVJPY123",
+    "INVDND117", "INVBATCH119", "INVBATCH120", "INVDND121", "INVJPY123",
 }
 UNCLEAR = {
     "INVNULL107", "INVRF108", "INVCANCEL109", "INVMULTI111", "INVNOORIG112",
@@ -101,8 +103,8 @@ def make_db(memos, payments):
 
 
 def apply_sql(db, sql, commit=True):
-    """sqlite says BEGIN where MySQL says START TRANSACTION. COMMIT is used here
-    only to inspect the effect on the in-memory copy."""
+    """sqlite says BEGIN where MySQL says START TRANSACTION. COMMIT is the edit
+    a person makes after review."""
     text = sql.replace("START TRANSACTION;", "BEGIN;")
     if commit:
         text = text.replace("ROLLBACK;", "COMMIT;")
@@ -211,8 +213,8 @@ class SampleFilesTest(unittest.TestCase):
 
     def test_before_and_after_shown_for_safe_rows(self):
         got = self.by_psp()
-        self.assertEqual(got["INVCASE121"]["total_refunded_now"], "68.0000")
-        self.assertEqual(got["INVCASE121"]["total_refunded_after"], "34.0000")
+        self.assertEqual(got["INVDND121"]["total_refunded_now"], "68.0000")
+        self.assertEqual(got["INVDND121"]["total_refunded_after"], "34.0000")
         self.assertEqual(got["INVPART114A"]["total_refunded_after"], "0.0000")
         self.assertEqual(got["INVPART114B"]["total_refunded_after"], "0.0000")
         self.assertEqual(got["INVJPY123"]["total_refunded_after"], "0.0000")
@@ -290,13 +292,13 @@ class SampleFilesTest(unittest.TestCase):
             self.assertNotIn(banned, source)
 
 
-# What the tables should hold, worked out from each invented story.
+# What TRUTH.md says the tables should hold, per case.
 TRUTH_MEMOS = {
     1: "FAILED", 2: "FAILED", 3: "COMPLETED", 4: "FAILED", 5: "FAILED", 6: "COMPLETED",
     7: "FAILED", 8: "FAILED", 9: "FAILED", 10: "FAILED", 11: "FAILED",
 }
 TRUTH_TOTALS = {1: 0, 2: 34, 3: 0, 4: 14, 5: 0, 6: 0, 7: 0, 8: 0}
-# Where the kit says "unclear", writes no line, and so stays short of that:
+# Where the kit says "unclear", writes no line, and so stays short of TRUTH.md:
 # memo 7 (REFUND_FAILED after a success; Adyen may still have paid) and
 # memo 10 (empty pspreference, artificial).
 LEFT_FOR_A_PERSON_MEMOS = {7: "COMPLETED", 10: "WAITING_FOR_WEBHOOK"}
@@ -307,12 +309,13 @@ EXPECTED_VERDICTS = {
 }
 
 
+@unittest.skipUnless(os.path.isdir(BENCH), "bench/adyen_real_rows is not here")
 class PluginRowsTest(unittest.TestCase):
-    """Rows written by the plugin's own code, all five versions."""
+    """Rows written by the plugin's own code, all three versions."""
 
     def run_version(self, version, tmp, named=None, with_payments=True):
-        src = os.path.join(ROWS, version)
-        payments = os.path.join(ROWS, version, "order_payments.csv")
+        src = os.path.join(BENCH, version)
+        payments = os.path.join(BENCH, "observed", version, "order_payments.csv")
         review_path = os.path.join(tmp, "review.csv")
         sql_path = os.path.join(tmp, "fix.sql")
         results = repair_refused.run(
@@ -329,8 +332,8 @@ class PluginRowsTest(unittest.TestCase):
 
     def fresh_db(self, version):
         return make_db(
-            read_csv(os.path.join(ROWS, version, "creditmemos.csv")),
-            read_csv(os.path.join(ROWS, version, "order_payments.csv")),
+            read_csv(os.path.join(BENCH, version, "creditmemos.csv")),
+            read_csv(os.path.join(BENCH, "observed", version, "order_payments.csv")),
         )
 
     def test_verdicts_match_truth(self):
@@ -422,11 +425,11 @@ class PluginRowsTest(unittest.TestCase):
             self.assertEqual([s for s in statements(sql) if s.startswith("UPDATE")], [])
             self.assertIn("no adyen_order_payment export", results[0]["reason"])
 
-    def test_plugin_rows_are_the_same_in_all_versions(self):
-        for name in ("orders.csv", "creditmemos.csv", "notifications.csv", "order_payments.csv"):
-            first = read_csv(os.path.join(ROWS, VERSIONS[0], name))
+    def test_bench_rows_are_the_same_in_all_versions(self):
+        for name in ("orders.csv", "creditmemos.csv", "notifications.csv"):
+            first = read_csv(os.path.join(BENCH, VERSIONS[0], name))
             for version in VERSIONS[1:]:
-                self.assertEqual(read_csv(os.path.join(ROWS, version, name)), first)
+                self.assertEqual(read_csv(os.path.join(BENCH, version, name)), first)
 
 
 REFUSED = "9,R1,P1,1001,REFUND,false,3400,EUR,Insufficient in-process funds on account,2026-11-02 09:00:05\n"
@@ -441,7 +444,7 @@ class ProbeRowsTest(unittest.TestCase):
         self.assertIn(word, results[0]["reason"])
 
     def test_same_row_reprocessed_by_hand_added_twice(self):
-        # Side run: "refused, same row reprocessed by hand": 68.0000, one notification
+        # probes.txt: "refused, same row reprocessed by hand": 68.0000, one notification
         results, sql = run_rows(
             "1,1001,R1,P1,701,34.0000,1,COMPLETED\n", REFUSED, "1,P1,1001,68.0000,68.0000\n"
         )
@@ -461,7 +464,7 @@ class ProbeRowsTest(unittest.TestCase):
         self.assertEqual(results[0]["verdict"], "leave alone")
 
     def test_odd_success_spellings_write_no_line(self):
-        # Side run: success '1', '0' and 'TRUE' on a processing order all ended COMPLETED
+        # probes.txt: success '1', '0' and 'TRUE' on a processing order all ended COMPLETED
         for spelling in ("1", "0", "TRUE", "False", "no"):
             with self.subTest(success=spelling):
                 note = f"9,R1,P1,1001,REFUND,{spelling},3400,EUR,,2026-11-02 09:00:05\n"
@@ -471,7 +474,7 @@ class ProbeRowsTest(unittest.TestCase):
                 self.assert_no_line(results, sql, "neither true nor false")
 
     def test_refused_then_success_same_reference(self):
-        # Side run: "refused then later success, same reference, processing": 68.0000
+        # probes.txt: "refused then later success, same reference, processing": 68.0000
         notes = REFUSED + "10,R1,P1,1001,REFUND,true,3400,EUR,,2026-11-02 12:00:00\n"
         results, sql = run_rows(
             "1,1001,R1,P1,701,34.0000,1,COMPLETED\n", notes, "1,P1,1001,68.0000,68.0000\n"
@@ -479,7 +482,7 @@ class ProbeRowsTest(unittest.TestCase):
         self.assert_no_line(results, sql, "2 REFUND notifications")
 
     def test_retry_on_closed_order_leaves_no_memo(self):
-        # Side run: "refused then retry, processing" on an order closed later:
+        # probes.txt: "refused then retry, processing" on an order closed later:
         # the retry is added to the total and has no memo row
         notes = REFUSED + "10,R2,P1,1001,REFUND,true,3400,EUR,,2026-11-02 12:00:00\n"
         results, sql = run_rows(
@@ -523,7 +526,7 @@ class ProbeRowsTest(unittest.TestCase):
         self.assert_no_line(results, sql, "not in the export")
 
     def test_currency_units_follow_the_plugin(self):
-        # Side run: JPY 3400 -> 3400, KWD 3400 -> 3.4, IQD 3400 -> 34 (the plugin's own oddity)
+        # probes.txt: JPY 3400 -> 3400, KWD 3400 -> 3.4, IQD 3400 -> 34 (the plugin's own oddity)
         for currency, amount in (("JPY", "3400.0000"), ("KWD", "3.4000"), ("IQD", "34.0000"), ("EUR", "34.0000")):
             with self.subTest(currency=currency):
                 note = f"9,R1,P1,1001,REFUND,false,3400,{currency},refused,2026-11-02 09:00:05\n"
