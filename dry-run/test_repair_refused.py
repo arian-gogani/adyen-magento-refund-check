@@ -4,7 +4,7 @@
 Three groups:
 1. Sample files in this folder (invented orders).
 2. The rows Adyen's own plugin code wrote for eight refund stories in versions
-   10.10.4, 10.11.3 and 11.5.0 in a test stand (plugin_rows/), compared with the expected result
+   10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0 in a test stand (plugin_rows/), compared with the expected result
    of each invented story after fix.sql ran on a small sqlite copy of the tables.
 3. Rows built by hand from what the plugin was seen to write in side runs
    in the same test stand.
@@ -33,7 +33,7 @@ SAMPLE_REVIEW = os.path.join(HERE, "sample_review.csv")
 SAMPLE_SQL = os.path.join(HERE, "sample_fix.sql")
 
 ROWS = os.path.join(HERE, "plugin_rows")
-VERSIONS = ("v10.10.4", "v10.11.3", "v11.5.0")
+VERSIONS = ("v10.10.4", "v10.11.2", "v10.11.3", "v11.3.2", "v11.5.0")
 
 SAFE = {
     "INVREF101", "INVREF102", "INVPART103", "INVPART114A", "INVPART114B",
@@ -308,7 +308,7 @@ EXPECTED_VERDICTS = {
 
 
 class PluginRowsTest(unittest.TestCase):
-    """Rows written by the plugin's own code, all three versions."""
+    """Rows written by the plugin's own code, all five versions."""
 
     def run_version(self, version, tmp, named=None, with_payments=True):
         src = os.path.join(ROWS, version)

@@ -1,4 +1,4 @@
-**Dry run only. Checked against rows written by Adyen Magento 2 plugin versions 10.10.4, 10.11.3 and 11.5.0 in a test stand. Never run on a real shop and never on MySQL. For every other plugin version, or when no version is named, the script writes no line.**
+**Dry run only. Checked against rows written by Adyen Magento 2 plugin versions 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0 in a test stand, not on a live shop. Never run on a real shop and never on MySQL. For every other plugin version, or when no version is named, the script writes no line.**
 
 # Dry run for refused Adyen refunds recorded as completed
 
@@ -77,7 +77,7 @@ First find the installed plugin version on the live shop:
 composer show adyen/module-payment
 ```
 
-If the refunds you are checking were processed under an earlier plugin version outside the three checked ones, this script was not checked for them.
+If the refunds you are checking were processed under an earlier plugin version outside the five checked ones, this script was not checked for them.
 
 Try it on the invented sample files:
 
@@ -141,18 +141,18 @@ A missing notification also ends as `leave alone`. If `remove_processed_webhooks
 
 ## What was checked and what was not
 
-Checked on 28 December 2026:
+Checked on 28 and 29 December 2026:
 
-- The plugin's own refund code for 10.10.4, 10.11.3 and 11.5.0 processed eight invented refund stories in a test stand. Magento's database, config, orders and payments were stand-ins, and the Adyen client was fake. Settings were the defaults, with one payment per order, order currency equal to base currency, and auto capture. The rows it wrote are in `plugin_rows/`. All three versions wrote the same rows.
+- The plugin's own refund code for 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0 processed eight invented refund stories in a test stand. Magento's database, config, orders and payments were stand-ins, and the Adyen client was fake. Settings were the defaults, with one payment per order, order currency equal to base currency, and auto capture. The rows it wrote are in `plugin_rows/`. All five versions wrote the same rows. These are rows written by the plugin code, not from a live shop.
 - All 11 memos per version were run through the script. Applying `fix.sql` to a SQLite copy with `COMMIT` (inside the tests only) brought 9 of 11 memo statuses and 7 of 8 totals to the expected result, with 0 wrong changes. The rest stayed untouched and were marked `unclear`: a `REFUND_FAILED` after a success, and an artificial row with an empty reference.
 - Side runs in the same test stand covered a notification reprocessed by hand, unusual `success` spellings, a retry without a memo row, and the currencies JPY, KWD and IQD. Further tests use rows built from those observations.
-- Source checks: units (`Helper/Data.php` lines 202 to 242 and `Helper/AdyenOrderPayment.php` 250 to 254), when a refusal is added (`Helper/Webhook/RefundWebhookHandler.php` 54 to 67 and `Helper/Order.php` 542 to 559), and repeated webhooks (`Controller/Webhook/Index.php` 94 and `Model/ResourceModel/Notification.php` 38 to 55). Line numbers are from 10.10.4 and were compared with the other two versions. The refund path is the same in all three, apart from a null guard at `Helper/Order.php` 646 added in 10.11.3.
+- Source checks: units (`Helper/Data.php` lines 202 to 242 and `Helper/AdyenOrderPayment.php` 250 to 254), when a refusal is added (`Helper/Webhook/RefundWebhookHandler.php` 54 to 67 and `Helper/Order.php` 542 to 559), and repeated webhooks (`Controller/Webhook/Index.php` 94 and `Model/ResourceModel/Notification.php` 38 to 55). Line numbers are from 10.10.4 and were compared with the other four versions. The refund path is the same in all five, apart from a null guard at `Helper/Order.php` 646 added in 10.11.3.
 
 Read in the source only, never run: `COMPLETED` is set in one place, after the amount was added (`Helper/Order.php` 646 to 648 in 10.10.4). `CANCEL_OR_REFUND`, disputes and `ORDER_CLOSED` also change `total_refunded`, and the script treats their effects as `unclear`.
 
 Not checked at all:
 
-- Any plugin version other than 10.10.4, 10.11.3 and 11.5.0, including 10.11.2 and 11.3.2, which are named in issue 3406.
+- Any plugin version other than 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0.
 - A real Magento installation or a real shop.
 - MySQL. `fix.sql` has only run on SQLite.
 - Setups outside the test stand, such as orders with several payments, changed settings, or a charged currency different from the order currency.

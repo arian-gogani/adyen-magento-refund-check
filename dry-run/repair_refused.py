@@ -38,9 +38,9 @@ REVIEW_HEADER = [
 ]
 
 # Versions whose refund code was run against this kit, in a test stand.
-CHECKED_VERSIONS = ("10.10.4", "10.11.3", "11.5.0")
+CHECKED_VERSIONS = ("10.10.4", "10.11.2", "10.11.3", "11.3.2", "11.5.0")
 
-# Helper/Data.php originalAmount(), identical in 10.10.4, 10.11.3 and 11.5.0.
+# Helper/Data.php originalAmount(), identical in all five checked versions.
 # The plugin divides amount_value by this before it stores or adds it.
 DIVISOR_1 = {
     "JPY", "IDR", "KRW", "BYR", "VND", "CVE", "DJF", "GNF", "PYG", "RWF",

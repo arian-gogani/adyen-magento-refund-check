@@ -1,0 +1,9 @@
+entity_id,pspreference,merchant_reference,payment_method,amount,total_refunded,capture_status
+1,FAKE0001P0000001,000900001,ideal,68.0000,34.0000,"Auto Captured"
+2,FAKE0002P0000001,000900002,ideal,68.0000,68.0000,"Auto Captured"
+3,FAKE0003P0000001,000900003,ideal,68.0000,34.0000,"Auto Captured"
+4,FAKE0004P0000001,000900004,ideal,68.0000,34.0000,"Auto Captured"
+5,FAKE0005P0000001,000900005,visa,145.0000,72.5000,"Auto Captured"
+6,FAKE0006P0000001,000900006,visa,6800.0000,3400.0000,"Auto Captured"
+7,FAKE0007P0000001,000900007,ideal,68.0000,0.0000,"Auto Captured"
+8,FAKE0008P0000001,000900008,ideal,68.0000,34.0000,"Auto Captured"
