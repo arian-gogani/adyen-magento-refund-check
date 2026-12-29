@@ -430,5 +430,43 @@ class FindRefusedRefundsTests(unittest.TestCase):
         self.assertEqual(rows, EXPECTED_SUM)
 
 
+class BothSpellingsOfCompletedTests(unittest.TestCase):
+    """The plugin writes COMPLETED, the rows above use completed. SQLite tells
+    capitals apart, so each spelling has to give the same list and totals."""
+
+    def fresh(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(":memory:")
+        create_schema(conn)
+        insert_invented_rows(conn)
+        self.addCleanup(conn.close)
+        return conn
+
+    def assert_expected(self, conn: sqlite3.Connection) -> None:
+        list_sql, sum_sql = load_statements()
+        slim = [{key: row[key] for key in EXPECTED_LIST[0]} for row in rows_as_dicts(conn.execute(list_sql))]
+        self.assertEqual(slim, EXPECTED_LIST)
+        self.assertEqual(rows_as_dicts(conn.execute(sum_sql)), EXPECTED_SUM)
+
+    def test_database_tells_capitals_apart(self) -> None:
+        conn = self.fresh()
+        count = conn.execute("SELECT COUNT(*) FROM adyen_creditmemo WHERE status = 'COMPLETED'").fetchone()[0]
+        self.assertEqual(count, 0)
+
+    def test_all_capitals(self) -> None:
+        conn = self.fresh()
+        conn.execute("UPDATE adyen_creditmemo SET status = UPPER(status)")
+        self.assert_expected(conn)
+
+    def test_all_small_letters(self) -> None:
+        self.assert_expected(self.fresh())
+
+    def test_mixed_in_one_table(self) -> None:
+        for entity_id in (1, 4, 5):
+            with self.subTest(entity_id=entity_id):
+                conn = self.fresh()
+                conn.execute("UPDATE adyen_creditmemo SET status = UPPER(status) WHERE entity_id = ?", (entity_id,))
+                self.assert_expected(conn)
+
+
 if __name__ == "__main__":
     unittest.main()

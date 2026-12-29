@@ -15,7 +15,7 @@ python3 test_find_refused_refunds.py
 
 What a hit means. The credit memo is completed, and a stored webhook says the refund failed. A listed refund is a candidate: a later second refund or a bank transfer may have paid the customer. Check Adyen before paying again.
 
-What it can not see. Missing, deleted, or unmatched webhooks. Refunds already marked failed. Later payments. A NULL success is printed as NULL and is not treated as a refusal. It was run on SQLite with fake rows and never on a real shop.
+What it can not see. Missing, deleted, or unmatched webhooks. Refunds already marked failed. Later payments. A NULL success is printed as NULL and is not treated as a refusal. It was run on SQLite and on MariaDB 13.1.2 with invented rows, never on MySQL and never on a real shop.
 
 If `remove_processed_webhooks` is on, processed webhooks can be deleted after 90 days ([etc/config.xml lines 38 and 39](https://github.com/Adyen/adyen-magento2/blob/501af516fff18c697f8aa1ed67a7a438803946a2/etc/config.xml#L38-L39), default off). Those shops lose the webhook rows this query needs.
 

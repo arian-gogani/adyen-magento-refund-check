@@ -9,6 +9,8 @@
 -- A NULL success is printed as the word NULL and is not treated as failed.
 -- success counts as paid only when it is 'true' or '1'
 -- (Model/Notification.php isSuccessful).
+-- The status is compared as COMPLETED and completed. The plugin writes it in
+-- capitals, and a database that tells capitals apart would otherwise list nothing.
 
 SELECT
     COALESCE(n.merchant_reference, p.merchant_reference) AS order_number,
@@ -24,7 +26,7 @@ INNER JOIN adyen_order_payment AS p
     ON p.entity_id = c.adyen_order_payment_id
 INNER JOIN adyen_notification AS n
     ON n.pspreference = c.pspreference
-WHERE c.status = 'completed'
+WHERE c.status IN ('COMPLETED', 'completed')
   AND (
         (
             n.event_code IN ('REFUND', 'CANCEL_OR_REFUND')
@@ -68,7 +70,7 @@ FROM (
     FROM adyen_creditmemo AS c
     INNER JOIN adyen_notification AS n
         ON n.pspreference = c.pspreference
-    WHERE c.status = 'completed'
+    WHERE c.status IN ('COMPLETED', 'completed')
       AND (
             (
                 n.event_code IN ('REFUND', 'CANCEL_OR_REFUND')
