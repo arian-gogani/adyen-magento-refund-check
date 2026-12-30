@@ -40,4 +40,4 @@ Disclosure: made by Latebind.
 
 ## Found rows? The Old orders form
 
-Found refunds with this and not sure what to do with the list? Found rows? Open an issue with the Old orders form. A count is enough, no customer data.
+Found rows? Open the Old orders form: https://github.com/arian-gogani/adyen-magento-refund-check/issues/new?template=old-orders.md. A count is enough, no customer data. Want help with the rows? Tick the box "Yes, I would like you to go through these rows with me. Nothing leaves my shop until I say so." in the form, and we go through them with you in that issue.
