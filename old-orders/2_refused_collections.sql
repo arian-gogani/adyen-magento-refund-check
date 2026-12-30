@@ -41,15 +41,15 @@ SELECT
         FROM adyen_notification AS n4
         WHERE n4.event_code = 'CAPTURE'
           AND (n4.success = 'true' OR n4.success = '1')
-          AND n4.original_reference = p.pspreference
+          AND /*! UNHEX(HEX( */ n4.original_reference /*! )) */ = p.pspreference
           AND n4.entity_id > n.entity_id
-          AND NOT EXISTS (SELECT 1 FROM adyen_invoice AS i4 WHERE i4.pspreference = n4.pspreference)
+          AND NOT EXISTS (SELECT 1 FROM adyen_invoice AS i4 WHERE /*! UNHEX(HEX( */ i4.pspreference /*! )) */ = n4.pspreference)
     ) AS collected_later_minor_units
 FROM adyen_invoice AS i
 INNER JOIN adyen_order_payment AS p
     ON p.entity_id = i.adyen_order_payment_id
 INNER JOIN adyen_notification AS n
-    ON n.pspreference = i.pspreference
+    ON n.pspreference = /*! UNHEX(HEX( */ i.pspreference /*! )) */
 LEFT JOIN sales_invoice AS si
     ON si.entity_id = i.invoice_id
 WHERE i.status = 'Successful'
@@ -57,7 +57,7 @@ WHERE i.status = 'Successful'
   AND n.entity_id = (
         SELECT MAX(n2.entity_id)
         FROM adyen_notification AS n2
-        WHERE n2.pspreference = i.pspreference
+        WHERE n2.pspreference = /*! UNHEX(HEX( */ i.pspreference /*! )) */
           AND n2.event_code IN ('CAPTURE', 'CAPTURE_FAILED')
       )
   AND (
@@ -69,10 +69,10 @@ WHERE i.status = 'Successful'
         FROM adyen_notification AS n3
         WHERE n3.event_code = 'CAPTURE'
           AND (n3.success = 'true' OR n3.success = '1')
-          AND n3.original_reference = p.pspreference
+          AND /*! UNHEX(HEX( */ n3.original_reference /*! )) */ = p.pspreference
           AND n3.entity_id > n.entity_id
           AND CAST(n3.amount_value AS DECIMAL(20,0)) >= CAST(n.amount_value AS DECIMAL(20,0))
-          AND NOT EXISTS (SELECT 1 FROM adyen_invoice AS i3 WHERE i3.pspreference = n3.pspreference)
+          AND NOT EXISTS (SELECT 1 FROM adyen_invoice AS i3 WHERE /*! UNHEX(HEX( */ i3.pspreference /*! )) */ = n3.pspreference)
           AND NOT EXISTS (
                 SELECT 1 FROM adyen_notification AS n5
                 WHERE n5.pspreference = n3.pspreference AND n5.event_code = 'CAPTURE_FAILED'
@@ -95,13 +95,13 @@ FROM (
     INNER JOIN adyen_order_payment AS p
         ON p.entity_id = i.adyen_order_payment_id
     INNER JOIN adyen_notification AS n
-        ON n.pspreference = i.pspreference
+        ON n.pspreference = /*! UNHEX(HEX( */ i.pspreference /*! )) */
     WHERE i.status = 'Successful'
       AND n.event_code IN ('CAPTURE', 'CAPTURE_FAILED')
       AND n.entity_id = (
             SELECT MAX(n2.entity_id)
             FROM adyen_notification AS n2
-            WHERE n2.pspreference = i.pspreference
+            WHERE n2.pspreference = /*! UNHEX(HEX( */ i.pspreference /*! )) */
               AND n2.event_code IN ('CAPTURE', 'CAPTURE_FAILED')
           )
       AND (
@@ -113,10 +113,10 @@ FROM (
             FROM adyen_notification AS n3
             WHERE n3.event_code = 'CAPTURE'
               AND (n3.success = 'true' OR n3.success = '1')
-              AND n3.original_reference = p.pspreference
+              AND /*! UNHEX(HEX( */ n3.original_reference /*! )) */ = p.pspreference
               AND n3.entity_id > n.entity_id
               AND CAST(n3.amount_value AS DECIMAL(20,0)) >= CAST(n.amount_value AS DECIMAL(20,0))
-              AND NOT EXISTS (SELECT 1 FROM adyen_invoice AS i3 WHERE i3.pspreference = n3.pspreference)
+              AND NOT EXISTS (SELECT 1 FROM adyen_invoice AS i3 WHERE /*! UNHEX(HEX( */ i3.pspreference /*! )) */ = n3.pspreference)
               AND NOT EXISTS (
                     SELECT 1 FROM adyen_notification AS n5
                     WHERE n5.pspreference = n3.pspreference AND n5.event_code = 'CAPTURE_FAILED'
@@ -137,6 +137,6 @@ WHERE i.status = 'Successful'
   AND NOT EXISTS (
         SELECT 1
         FROM adyen_notification AS n
-        WHERE n.pspreference = i.pspreference
+        WHERE n.pspreference = /*! UNHEX(HEX( */ i.pspreference /*! )) */
           AND n.event_code IN ('CAPTURE', 'CAPTURE_FAILED')
       );

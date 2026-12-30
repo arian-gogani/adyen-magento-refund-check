@@ -63,7 +63,7 @@ SELECT
     END AS money
 FROM sales_order AS o
 INNER JOIN adyen_notification AS n
-    ON n.merchant_reference = o.increment_id
+    ON n.merchant_reference = /*! UNHEX(HEX( */ o.increment_id /*! )) */
 WHERE (
         o.state = 'canceled'
         OR (o.state = 'holded' AND o.adyen_resulturl_event_code IN ('Cancelled', 'Refused'))
@@ -120,7 +120,7 @@ FROM (
         o.order_currency_code AS currency
     FROM sales_order AS o
     INNER JOIN adyen_notification AS n
-        ON n.merchant_reference = o.increment_id
+        ON n.merchant_reference = /*! UNHEX(HEX( */ o.increment_id /*! )) */
     WHERE (
             o.state = 'canceled'
             OR (o.state = 'holded' AND o.adyen_resulturl_event_code IN ('Cancelled', 'Refused'))
@@ -176,5 +176,5 @@ WHERE o.state = 'canceled'
   AND NOT EXISTS (
         SELECT 1
         FROM adyen_notification AS n
-        WHERE n.merchant_reference = o.increment_id
+        WHERE n.merchant_reference = /*! UNHEX(HEX( */ o.increment_id /*! )) */
       );

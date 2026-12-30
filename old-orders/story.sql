@@ -74,8 +74,8 @@ msgs AS (
          UPPER(TRIM(n.event_code)) AS code,
          LOWER(TRIM(n.success)) AS success,
          LOWER(TRIM(n.reason)) AS reason,
-         CASE WHEN UPPER(TRIM(n.amount_currency)) = g.ocur THEN 1 ELSE 0 END AS mo,
-         CASE WHEN UPPER(TRIM(n.amount_currency)) = g.bcur THEN 1 ELSE 0 END AS mb,
+         CASE WHEN /*! CONVERT( */ UPPER(TRIM(n.amount_currency)) /*! USING utf8mb4) COLLATE utf8mb4_bin */ = /*! CONVERT( */ g.ocur /*! USING utf8mb4) COLLATE utf8mb4_bin */ THEN 1 ELSE 0 END AS mo,
+         CASE WHEN /*! CONVERT( */ UPPER(TRIM(n.amount_currency)) /*! USING utf8mb4) COLLATE utf8mb4_bin */ = /*! CONVERT( */ g.bcur /*! USING utf8mb4) COLLATE utf8mb4_bin */ THEN 1 ELSE 0 END AS mb,
          CASE WHEN n.amount_value REGEXP '^[0-9]{1,15}$' THEN
            CAST(n.amount_value AS DECIMAL(20,4)) /
            CASE
@@ -88,11 +88,11 @@ msgs AS (
          END AS amount,
          al.num AS ask_num
   FROM adyen_notification n                                          -- table
-  JOIN g ON CONVERT(n.merchant_reference USING utf8mb4) = CONVERT(g.increment_id USING utf8mb4)
-  LEFT JOIN (SELECT CONVERT(asks.pspreference USING utf8mb4) AS ref, MIN(asks.num) AS num
+  JOIN g ON n.merchant_reference = /*! UNHEX(HEX( */ g.increment_id /*! )) */
+  LEFT JOIN (SELECT asks.pspreference AS ref, MIN(asks.num) AS num
              FROM asks WHERE asks.pspreference <> ''
-             GROUP BY CONVERT(asks.pspreference USING utf8mb4)) al
-         ON al.ref = CONVERT(n.pspreference USING utf8mb4)
+             GROUP BY asks.pspreference) al
+         ON /*! UNHEX(HEX( */ al.ref /*! )) */ = n.pspreference
 ),
 -- One raw row per event. kind says what it is; the words are put together below.
 -- wk: which total the share is taken from (0 given, 1 order total, 2 the total

@@ -129,7 +129,7 @@ LEFT JOIN (
                     ) AS amount
                 FROM adyen_notification AS n
                 INNER JOIN adyen_order_payment AS p
-                    ON p.pspreference = n.original_reference
+                    ON p.pspreference = /*! UNHEX(HEX( */ n.original_reference /*! )) */
                 WHERE n.event_code IN ('REFUND', 'CANCEL_OR_REFUND')
                   AND (n.success = 'true' OR n.success = '1')
                   AND NOT EXISTS (
@@ -138,7 +138,7 @@ LEFT JOIN (
                         INNER JOIN adyen_creditmemo AS known
                             ON known.adyen_order_payment_id = kp.entity_id
                         WHERE kp.payment_id = p.payment_id
-                          AND known.pspreference = n.pspreference
+                          AND /*! UNHEX(HEX( */ known.pspreference /*! )) */ = n.pspreference
                       )
                   AND NOT EXISTS (
                         SELECT 1 FROM adyen_notification AS f

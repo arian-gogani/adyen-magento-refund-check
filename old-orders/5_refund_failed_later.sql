@@ -63,7 +63,7 @@ FROM (
     SELECT
         c.entity_id AS row_id,
         f.entity_id AS failed_id,
-        COALESCE(f.merchant_reference, p.merchant_reference) AS order_number,
+        COALESCE(/*! CONVERT( */ f.merchant_reference /*! USING utf8mb4) COLLATE utf8mb4_bin */, /*! CONVERT( */ p.merchant_reference /*! USING utf8mb4) COLLATE utf8mb4_bin */) AS order_number,
         c.pspreference AS refund_reference,
         p.pspreference AS payment_reference,
         c.amount AS amount,
@@ -72,7 +72,7 @@ FROM (
         (
             SELECT MIN(s.created_at)
             FROM adyen_notification AS s
-            WHERE s.pspreference = c.pspreference
+            WHERE s.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
               AND s.event_code IN ('REFUND', 'CANCEL_OR_REFUND')
               AND (s.success = 'true' OR s.success = '1')
               AND s.entity_id < f.entity_id
@@ -82,7 +82,7 @@ FROM (
         (
             SELECT COUNT(*)
             FROM adyen_notification AS s
-            WHERE s.pspreference = c.pspreference
+            WHERE s.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
               AND s.event_code IN ('REFUND', 'CANCEL_OR_REFUND')
               AND (s.success = 'true' OR s.success = '1')
               AND s.entity_id > f.entity_id
@@ -91,12 +91,12 @@ FROM (
     INNER JOIN adyen_order_payment AS p
         ON p.entity_id = c.adyen_order_payment_id
     INNER JOIN adyen_notification AS f
-        ON f.pspreference = c.pspreference
+        ON f.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
     WHERE f.event_code = 'REFUND_FAILED'
       AND f.entity_id = (
             SELECT MIN(f2.entity_id)
             FROM adyen_notification AS f2
-            WHERE f2.pspreference = c.pspreference
+            WHERE f2.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
               AND f2.event_code = 'REFUND_FAILED'
           )
       AND c.entity_id = (
@@ -137,8 +137,8 @@ LEFT JOIN (
               )
         GROUP BY l.pspreference
     ) AS lr
-    ON lr.original_reference = t.payment_reference
-   AND lr.pspreference <> t.refund_reference
+    ON lr.original_reference = /*! UNHEX(HEX( */ t.payment_reference /*! )) */
+   AND lr.pspreference <> /*! UNHEX(HEX( */ t.refund_reference /*! )) */
    AND lr.first_id > t.failed_id
 GROUP BY
     t.row_id, t.failed_id, t.order_number, t.refund_reference, t.payment_reference, t.amount, t.currency,

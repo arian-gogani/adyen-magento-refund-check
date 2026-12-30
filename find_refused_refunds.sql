@@ -13,7 +13,7 @@
 -- capitals, and a database that tells capitals apart would otherwise list nothing.
 
 SELECT
-    COALESCE(n.merchant_reference, p.merchant_reference) AS order_number,
+    COALESCE(/*! CONVERT( */ n.merchant_reference /*! USING utf8mb4) COLLATE utf8mb4_bin */, /*! CONVERT( */ p.merchant_reference /*! USING utf8mb4) COLLATE utf8mb4_bin */) AS order_number,
     c.pspreference AS refund_pspreference,
     c.creditmemo_id,
     c.amount,
@@ -25,7 +25,7 @@ FROM adyen_creditmemo AS c
 INNER JOIN adyen_order_payment AS p
     ON p.entity_id = c.adyen_order_payment_id
 INNER JOIN adyen_notification AS n
-    ON n.pspreference = c.pspreference
+    ON n.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
 WHERE c.status IN ('COMPLETED', 'completed')
   AND (
         (
@@ -39,7 +39,7 @@ WHERE c.status IN ('COMPLETED', 'completed')
   AND n.entity_id = (
         SELECT n2.entity_id
         FROM adyen_notification AS n2
-        WHERE n2.pspreference = c.pspreference
+        WHERE n2.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
           AND (
                 (
                     n2.event_code IN ('REFUND', 'CANCEL_OR_REFUND')
@@ -69,7 +69,7 @@ FROM (
         MAX(n.amount_currency) AS currency
     FROM adyen_creditmemo AS c
     INNER JOIN adyen_notification AS n
-        ON n.pspreference = c.pspreference
+        ON n.pspreference = /*! UNHEX(HEX( */ c.pspreference /*! )) */
     WHERE c.status IN ('COMPLETED', 'completed')
       AND (
             (
