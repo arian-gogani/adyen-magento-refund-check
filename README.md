@@ -30,4 +30,4 @@ Code at commit 501af516fff18c697f8aa1ed67a7a438803946a2: [db_schema.xml](https:/
 
 Disclosure: made by Latebind.
 
-Found refunds with this and not sure what to do with the list? Open an issue here, without customer data.
+Found refunds with this and not sure what to do with the list? Found rows? Open an issue with the Old orders form. A count is enough, no customer data.
