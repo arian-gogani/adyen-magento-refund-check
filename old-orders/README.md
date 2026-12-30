@@ -16,7 +16,7 @@ Each row gives the order number, amount, currency, date, Adyen's reference and w
 
 To look at one refund without sharing the order, run `story.sql` with one order number at the marked line. It is one SELECT that writes nothing. Optional: `python3 -I story.py output.txt` turns the lines into six sentences or fewer, and connects to nothing.
 
-Limits: tested on MariaDB 13.1.2 with invented rows for plugin versions 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0; never on MySQL, never in a real shop. The output holds no order number, reference, name, date or amount, but still hours and percentages. Only two Adyen reasons are known.
+Limits: tested on MariaDB 13.1.2 and on MySQL 8.4.13 with invented rows for plugin versions 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0; never by us on a live shop. The output holds no order number, reference, name, date or amount, but still hours and percentages. Only two Adyen reasons are known.
 
 ## How to run
 
