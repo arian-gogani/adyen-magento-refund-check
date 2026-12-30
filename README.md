@@ -1,5 +1,7 @@
 Adyen Magento 2 refund failed but shows as completed, insufficient in-process funds.
 
+[REFUSED_REFUNDS.md](REFUSED_REFUNDS.md) explains the refused refund problem and what to do; [resend/README.md](resend/README.md) turns refused refunds into one file for Adyen's batch upload.
+
 This read-only query lists Adyen refunds Magento recorded as completed after a refused REFUND, CANCEL_OR_REFUND, or a later REFUND_FAILED.
 
 Who it hits. Magento 2 shops that refund through the Adyen plugin. Issue [3406](https://github.com/Adyen/adyen-magento2/issues/3406) is still open. A live shop reported several hundred refused refunds, more than half recorded as successful, when the order was not complete or closed. Issue [3407](https://github.com/Adyen/adyen-magento2/issues/3407) closed 11 December 2026: REFUND_FAILED left the credit memo completed.

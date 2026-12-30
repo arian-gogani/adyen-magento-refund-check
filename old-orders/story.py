@@ -244,12 +244,26 @@ def tell(rows, left_out=0):
         start = "The shop "
     if refunds:
         many = len(f["parts"]) > 1
+        # A repeated credit memo for the same amount on the same payment is named, so two refusals of one
+        # return can be told from two returns.
+        memo_count = {}
+        for _, r in refunds:
+            if r.get("asked") and r.get("memo") is not None:
+                key = (r["memo"], r.get("share"), r.get("part"))
+                memo_count[key] = memo_count.get(key, 0) + 1
+
+        def asked_words(n, r):
+            tail = (" on part %d" % r["part"]) if many and r.get("part") else ""
+            if r.get("asked"):
+                if r.get("memo") is None:
+                    tail += " (without a credit memo)"
+                elif memo_count.get((r["memo"], r.get("share"), r.get("part")), 0) > 1:
+                    tail += " (credit memo %d)" % r["memo"]
+            return "refund %d for %s of the order total%s" % (n, pct(r.get("share")), tail)
+
         out.append(start + "holds %d refund request%s to Adyen for this order: %s." % (
             len(refunds), "" if len(refunds) == 1 else "s",
-            listing("refund %d for %s of the order total%s%s" % (
-                n, pct(r.get("share")), (" on part %d" % r["part"]) if many and r.get("part") else "",
-                " (without a credit memo)" if r.get("asked") and r.get("memo") is None else "")
-                for n, r in refunds)))
+            listing(asked_words(n, r) for n, r in refunds)))
     elif f["memos"]:
         out.append(start + "has %d credit memo%s on this order (%s of the order total) and no refund request "
                    "to Adyen is stored for %s, which is how an offline credit memo looks." % (
