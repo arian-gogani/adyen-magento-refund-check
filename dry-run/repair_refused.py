@@ -44,11 +44,11 @@ REVIEW_HEADER = [
     "reason",
 ]
 
-# Versions whose refund code was run against this kit (bench/adyen_real_rows
-# and bench/adyen_dnd_nap_versions).
-CHECKED_VERSIONS = ("10.10.4", "10.11.2", "10.11.3", "11.3.2", "11.5.0")
+# Versions whose refund code was run against this kit (bench/adyen_real_rows,
+# bench/adyen_dnd_nap_versions and bench/kit_next_versions).
+CHECKED_VERSIONS = ("10.10.4", "10.11.2", "10.11.3", "10.11.4", "11.3.2", "11.5.0", "11.6.0")
 
-# Helper/Data.php originalAmount(), identical in the five checked versions.
+# Helper/Data.php originalAmount(), identical in all checked versions.
 # The plugin divides amount_value by this before it stores or adds it.
 DIVISOR_1 = {
     "JPY", "IDR", "KRW", "BYR", "VND", "CVE", "DJF", "GNF", "PYG", "RWF",

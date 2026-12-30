@@ -7,6 +7,8 @@ Three groups:
    10.10.4, 10.11.3 and 11.5.0 (bench/adyen_real_rows), compared with TRUTH.md.
    Versions 10.11.2 and 11.3.2 wrote the same rows in bench/adyen_dnd_nap_versions
    and are named in CHECKED_VERSIONS; this file still loops the original three.
+   The two newer heads (10.11.4 and 11.6.0) are in bench/kit_next_versions and
+   are looped in NextVersionRowsTest.
    after fix.sql ran on a small sqlite copy of the tables.
 3. Rows built by hand from what the plugin was seen to write in side runs
    (bench/adyen_real_rows/observed/*/probes.txt).
@@ -35,7 +37,9 @@ SAMPLE_REVIEW = os.path.join(HERE, "review.csv")
 SAMPLE_SQL = os.path.join(HERE, "fix.sql")
 
 BENCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", "bench", "adyen_real_rows"))
+NEXT_BENCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", "bench", "kit_next_versions"))
 VERSIONS = ("v10.10.4", "v10.11.3", "v11.5.0")
+NEXT_VERSIONS = ("v10.11.4", "v11.6.0")
 
 SAFE = {
     "INVREF101", "INVREF102", "INVPART103", "INVPART114A", "INVPART114B",
@@ -430,6 +434,127 @@ class PluginRowsTest(unittest.TestCase):
             first = read_csv(os.path.join(BENCH, VERSIONS[0], name))
             for version in VERSIONS[1:]:
                 self.assertEqual(read_csv(os.path.join(BENCH, version, name)), first)
+
+
+@unittest.skipUnless(os.path.isdir(NEXT_BENCH), "bench/kit_next_versions is not here")
+class NextVersionRowsTest(unittest.TestCase):
+    """Rows written by the plugin's own code in 10.11.4 and 11.6.0."""
+
+    def run_version(self, version, tmp):
+        src = os.path.join(NEXT_BENCH, version)
+        observed = os.path.join(NEXT_BENCH, "observed", version)
+        review_path = os.path.join(tmp, "review.csv")
+        sql_path = os.path.join(tmp, "fix.sql")
+        results = repair_refused.run(
+            os.path.join(src, "orders.csv"),
+            os.path.join(src, "creditmemos.csv"),
+            os.path.join(src, "notifications.csv"),
+            os.path.join(observed, "order_payments.csv"),
+            review_path,
+            sql_path,
+            version,
+        )
+        with open(sql_path, encoding="utf-8") as handle:
+            return results, handle.read()
+
+    def run_reference(self, tmp):
+        src = os.path.join(BENCH, "v10.10.4")
+        observed = os.path.join(BENCH, "observed", "v10.10.4")
+        sql_path = os.path.join(tmp, "ref_fix.sql")
+        repair_refused.run(
+            os.path.join(src, "orders.csv"),
+            os.path.join(src, "creditmemos.csv"),
+            os.path.join(src, "notifications.csv"),
+            os.path.join(observed, "order_payments.csv"),
+            os.path.join(tmp, "ref_review.csv"),
+            sql_path,
+            "10.10.4",
+        )
+        with open(sql_path, encoding="utf-8") as handle:
+            return handle.read()
+
+    def fresh_db(self, version):
+        return make_db(
+            read_csv(os.path.join(NEXT_BENCH, version, "creditmemos.csv")),
+            read_csv(os.path.join(NEXT_BENCH, "observed", version, "order_payments.csv")),
+        )
+
+    def test_all_eight_stories_are_present(self):
+        for version in NEXT_VERSIONS:
+            with self.subTest(version=version):
+                memos = read_csv(os.path.join(NEXT_BENCH, version, "creditmemos.csv"))
+                orders = {row["order_number"] for row in memos}
+                self.assertEqual(orders, {"00090000%d" % i for i in range(1, 9)})
+                self.assertEqual(len(memos), 11)
+
+    def test_verdicts_match_truth(self):
+        expected = dict(EXPECTED_VERDICTS)
+        expected[7] = "leave alone"
+        for version in NEXT_VERSIONS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                results, _ = self.run_version(version, tmp)
+                got = {int(row["memo_entity_id"]): row["verdict"] for row in results}
+                self.assertEqual(got, expected)
+                for row in results:
+                    entity_id = int(row["memo_entity_id"])
+                    if row["verdict"] == "safe":
+                        self.assertEqual(TRUTH_MEMOS[entity_id], "FAILED")
+                    if row["verdict"] == "leave alone":
+                        self.assertEqual(TRUTH_MEMOS[entity_id], row["memo_status"])
+                memo7 = next(row for row in results if int(row["memo_entity_id"]) == 7)
+                self.assertEqual(memo7["memo_status"], "FAILED")
+                self.assertIn("already FAILED", memo7["reason"])
+
+    def test_story_5_is_already_right_and_writes_no_fix_line(self):
+        for version in NEXT_VERSIONS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                results, sql = self.run_version(version, tmp)
+                memo7 = next(row for row in results if int(row["memo_entity_id"]) == 7)
+                self.assertEqual(memo7["verdict"], "leave alone")
+                self.assertIn("already FAILED", memo7["reason"])
+                self.assertNotIn("000900005", sql)
+                for statement in statements(sql):
+                    if statement.startswith("UPDATE adyen_creditmemo"):
+                        entity_id = int(statement.split("WHERE entity_id = ")[1].split(" ")[0])
+                        self.assertNotEqual(entity_id, 7, statement)
+                    elif statement.startswith("UPDATE adyen_order_payment"):
+                        entity_id = int(statement.split("WHERE entity_id = ")[1].split(" ")[0])
+                        self.assertNotEqual(entity_id, 5, statement)
+
+    def test_other_seven_stories_match_10_10_4_fix_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reference = self.run_reference(tmp)
+            before = [s for s in statements(reference) if s.startswith("UPDATE ")]
+            for version in NEXT_VERSIONS:
+                with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp2:
+                    _, sql = self.run_version(version, tmp2)
+                    got = [s for s in statements(sql) if s.startswith("UPDATE ")]
+                    self.assertEqual(got, before)
+
+    def test_tables_after_fix_match_truth(self):
+        for version in NEXT_VERSIONS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                _, sql = self.run_version(version, tmp)
+                db = self.fresh_db(version)
+                apply_sql(db, sql)
+                memos, totals = snapshot(db)
+                expected_memos = dict(TRUTH_MEMOS)
+                expected_memos[10] = "WAITING_FOR_WEBHOOK"
+                expected_totals = dict(TRUTH_TOTALS)
+                expected_totals[5] = 72.5
+                self.assertEqual(memos, expected_memos)
+                self.assertEqual(totals, expected_totals)
+
+    def test_running_fix_twice_changes_nothing_more(self):
+        for version in NEXT_VERSIONS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                _, sql = self.run_version(version, tmp)
+                db = self.fresh_db(version)
+                apply_sql(db, sql)
+                once = snapshot(db)
+                apply_sql(db, sql)
+                self.assertEqual(snapshot(db), once)
+
 
 
 REFUSED = "9,R1,P1,1001,REFUND,false,3400,EUR,Insufficient in-process funds on account,2026-11-02 09:00:05\n"

@@ -8,7 +8,9 @@ For shops on the Adyen Magento 2 plugin where a refused refund was recorded as p
 - `adyen_creditmemo`: `entity_id,order_number,pspreference,original_reference,creditmemo_id,amount,adyen_order_payment_id,status` (`order_number` is the order's `increment_id`, joined in by you)
 - `adyen_notification`: `entity_id,pspreference,original_reference,merchant_reference,event_code,success,amount_value,amount_currency,reason,created_at`
 - `adyen_order_payment`: `entity_id,pspreference,merchant_reference,amount,total_refunded`
-- `--plugin-version`: the version of the plugin on the shop. You name it, the kit never guesses. Checked against the plugin's own code: 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0. For any other version, or none, no line is written.
+- `--plugin-version`: the version of the plugin on the shop. You name it, the kit never guesses. Checked against the plugin's own code: 10.10.4, 10.11.2, 10.11.3, 10.11.4, 11.3.2, 11.5.0 and 11.6.0. For any other version, or none, no line is written.
+
+From 10.11.4 and 11.6.0 on, a REFUND_FAILED that arrives after a success is booked as failed. Credit memos from before the update still say COMPLETED, and old-orders/5_refund_failed_later.sql lists them.
 
 ## Output
 

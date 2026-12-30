@@ -18,6 +18,8 @@ To look at one refund without sharing the order, run `story.sql` with one order 
 
 Limits: tested on MariaDB 13.1.2 and on MySQL 8.4.13 with invented rows for plugin versions 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0; never by us on a live shop. The output holds no order number, reference, name, date or amount, but still hours and percentages. Only two Adyen reasons are known.
 
+From 10.11.4 and 11.6.0 on, a REFUND_FAILED that arrives after a success is booked as failed. Credit memos from before the update still say COMPLETED, and old-orders/5_refund_failed_later.sql lists them.
+
 ## How to run
 
 Run on a copy of the database or a read replica. The files contain only SELECT. If Magento uses a table prefix, put it in front of the table names.
