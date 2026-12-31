@@ -592,7 +592,7 @@ class SampleShareTest(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(tmp)), ["fix.sql", "review.csv"])
             self.assertEqual(read_bytes(os.path.join(tmp, "review.csv")), read_bytes(SAMPLE_REVIEW))
             self.assertEqual(read_bytes(os.path.join(tmp, "fix.sql")), read_bytes(SAMPLE_SQL))
-            self.assertEqual(screen.splitlines()[0], "leave alone: 7, safe: 10, unclear: 10")
+            self.assertEqual(screen.splitlines()[0], "leave alone: 7, safe: 11, unclear: 9")
 
     def test_sample_share_in_folder_is_what_the_kit_writes(self):
         self.assertEqual(read_bytes(SAMPLE_SHARE), read_bytes(self.share_path))
@@ -617,7 +617,7 @@ class SampleShareTest(unittest.TestCase):
 
     def test_count_and_sum_on_the_screen(self):
         lines = self.screen.splitlines()
-        self.assertEqual(lines[0], "leave alone: 7, safe: 10, unclear: 10")
+        self.assertEqual(lines[0], "leave alone: 7, safe: 11, unclear: 9")
         self.assertEqual(lines[1], "Count and sum per verdict and currency:")
         review = read_csv(SAMPLE_REVIEW)
         want = {}
@@ -643,6 +643,7 @@ class SampleShareTest(unittest.TestCase):
             else:
                 self.assertLess(total, want[key][1])
         self.assertEqual(got[("safe", "EUR")], (9, Decimal("247.0000"), 0))
+        self.assertEqual(got[("safe", "GBP")], (1, Decimal("18.5000"), 0))
         self.assertEqual(got[("safe", "JPY")], (1, Decimal("3400.0000"), 0))
         self.assertIn("It does not mean the shopper is still owed money", self.screen)
         self.assertIn("share.csv: 27 lines", self.screen)

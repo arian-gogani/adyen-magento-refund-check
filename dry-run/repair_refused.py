@@ -6,7 +6,9 @@ adyen_order_payment) and writes review.csv and a separate fix.sql of UPDATE
 statements. It never connects to a database and never calls Adyen or any API.
 
 A line reaches fix.sql only when the exports prove three things:
-1. Adyen refused this refund (one REFUND notification, success exactly false).
+1. Adyen refused this refund (one REFUND notification, success exactly false;
+   for plugin 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0 also one
+   CANCEL_OR_REFUND, success exactly false).
 2. The plugin added the amount to total_refunded exactly once (the total on
    the payment equals what the completed memos explain).
 3. The amount is in the same unit as total_refunded (the plugin's own
@@ -47,6 +49,12 @@ REVIEW_HEADER = [
 # Versions whose refund code was run against this kit (bench/adyen_real_rows,
 # bench/adyen_dnd_nap_versions and bench/kit_next_versions).
 CHECKED_VERSIONS = ("10.10.4", "10.11.2", "10.11.3", "10.11.4", "11.3.2", "11.5.0", "11.6.0")
+
+# Source of CancelOrRefundWebhookHandler.php and Helper/Order.php refundOrder()
+# was read for these five. A failed CANCEL_OR_REFUND there books like a refused
+# REFUND. The two newer heads are not released; CANCEL_OR_REFUND stays unclear.
+CANCEL_OR_REFUND_READ = ("10.10.4", "10.11.2", "10.11.3", "11.3.2", "11.5.0")
+UNRELEASED_VERSIONS = ("10.11.4", "11.6.0")
 
 # Helper/Data.php originalAmount(), identical in all checked versions.
 # The plugin divides amount_value by this before it stores or adds it.
@@ -409,7 +417,17 @@ def base_result(cm: dict, matching: list[dict], orders: dict[str, dict]) -> dict
     })
 
 
-def classify(cm: dict, notifications: list[dict], orders: dict[str, dict]) -> tuple[dict, Decimal | None]:
+def refusal_event_codes(version: str) -> tuple[str, ...]:
+    """Events the kit treats as a refund webhook. CANCEL_OR_REFUND only when
+    that version's source was read."""
+    if version in CANCEL_OR_REFUND_READ:
+        return ("REFUND", "CANCEL_OR_REFUND")
+    return ("REFUND",)
+
+
+def classify(
+    cm: dict, notifications: list[dict], orders: dict[str, dict], version: str = ""
+) -> tuple[dict, Decimal | None]:
     """First pass, one memo alone. Returns the review row and, for a memo that
     may be repaired, the amount the plugin added. Verdict "candidate" is not
     final: the payment's total is checked afterwards."""
@@ -418,6 +436,7 @@ def classify(cm: dict, notifications: list[dict], orders: dict[str, dict]) -> tu
     matching.sort(key=sort_key)
     result = base_result(cm, matching, orders)
     result.amount_confirmed = amount_is_confirmed(cm, matching)
+    allowed = refusal_event_codes(version)
 
     def done(verdict: str, reason: str, code: str, note: dict | None = None) -> tuple[dict, None]:
         result["verdict"] = verdict
@@ -429,7 +448,7 @@ def classify(cm: dict, notifications: list[dict], orders: dict[str, dict]) -> tu
     status = text(cm, "status")
     status_upper = status.upper()
     refusal_seen = any(
-        event_code(row) == "REFUND" and (success_value(row) or "").lower() == "false"
+        event_code(row) in allowed and (success_value(row) or "").lower() == "false"
         for row in matching
     )
 
@@ -460,7 +479,7 @@ def classify(cm: dict, notifications: list[dict], orders: dict[str, dict]) -> tu
     if not matching:
         return done("leave alone", "no matching Adyen notification in the export", "no_notification")
 
-    other_events = [row for row in matching if event_code(row) != "REFUND"]
+    other_events = [row for row in matching if event_code(row) not in allowed]
     for row in other_events:
         code = event_code(row)
         if code == "REFUND_FAILED":
@@ -472,6 +491,20 @@ def classify(cm: dict, notifications: list[dict], orders: dict[str, dict]) -> tu
                 "refund_failed_event",
                 row,
             )
+        if code == "CANCEL_OR_REFUND":
+            if version in UNRELEASED_VERSIONS:
+                why = (
+                    "this plugin version is not released yet, so CANCEL_OR_REFUND "
+                    "was not checked for it"
+                )
+            else:
+                why = "the source of this plugin version was not read for CANCEL_OR_REFUND"
+            return done(
+                "unclear",
+                describe(row) + "; " + why,
+                "untested_event",
+                row,
+            )
         return done(
             "unclear",
             describe(row) + f"; {code or 'this event'} was not tested against the plugin's own rows",
@@ -480,9 +513,11 @@ def classify(cm: dict, notifications: list[dict], orders: dict[str, dict]) -> tu
         )
 
     if len(matching) > 1:
+        kinds = {event_code(row) for row in matching}
+        label = "REFUND notifications" if kinds == {"REFUND"} else "notifications"
         return done(
             "unclear",
-            f"{len(matching)} REFUND notifications share pspreference {psp}; "
+            f"{len(matching)} {label} share pspreference {psp}; "
             "the export cannot show how often the amount was added",
             "several_notifications",
         )
@@ -772,7 +807,7 @@ def run(
     results = []
     added: list[Decimal | None] = []
     for cm in creditmemos:
-        result, amount = classify(cm, notifications, orders)
+        result, amount = classify(cm, notifications, orders, version)
         results.append(result)
         added.append(amount)
 

@@ -8,7 +8,7 @@ order,creditmemo_id,memo_entity_id,refund_pspreference,amount,currency,memo_stat
 900000106,5106,106,INVFAILED106,25.0000,EUR,FAILED,complete,4106,,,leave alone,credit memo already FAILED
 900000107,5107,107,INVNULL107,12.0000,USD,COMPLETED,processing,4107,,,unclear,"REFUND success=NULL reason=Refund pending at 2026-11-06 09:00:00 psp=INVNULL107; success is NULL, refusal not proven"
 900000108,5108,108,INVRF108,40.0000,EUR,COMPLETED,processing,4108,,,unclear,"REFUND_FAILED success=true reason=Refund Failed at 2026-11-09 09:00:00 psp=INVRF108; Adyen often repairs a failed refund later, ask Adyen whether the shopper was paid before changing anything"
-900000109,5109,109,INVCANCEL109,18.5000,GBP,COMPLETED,processing,4109,,,unclear,CANCEL_OR_REFUND success=false reason=Cancel or refund failed at 2026-11-08 09:00:00 psp=INVCANCEL109; CANCEL_OR_REFUND was not tested against the plugin's own rows
+900000109,5109,109,INVCANCEL109,18.5000,GBP,COMPLETED,processing,4109,18.5000,0.0000,safe,"CANCEL_OR_REFUND success=false reason=Cancel or refund failed at 2026-11-08 09:00:00 psp=INVCANCEL109; total_refunded 18.5000 equals the completed memos, so 18.5000 was added once"
 900000110,5110,110,INVNONOTIF110,60.0000,EUR,COMPLETED,processing,4110,,,leave alone,no matching Adyen notification in the export
 900000111,5111,111,INVMULTI111,10.0000,EUR,COMPLETED,processing,4111,,,unclear,2 REFUND notifications share pspreference INVMULTI111; the export cannot show how often the amount was added
 900000112,5112,112,INVNOORIG112,14.0000,EUR,COMPLETED,processing,4112,,,unclear,refused notification has no original_reference

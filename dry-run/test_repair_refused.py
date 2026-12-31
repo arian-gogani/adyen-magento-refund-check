@@ -43,10 +43,11 @@ NEXT_VERSIONS = ("v10.11.4", "v11.6.0")
 
 SAFE = {
     "INVREF101", "INVREF102", "INVPART103", "INVPART114A", "INVPART114B",
-    "INVDND117", "INVBATCH119", "INVBATCH120", "INVDND121", "INVJPY123",
+    "INVCANCEL109", "INVDND117", "INVBATCH119", "INVBATCH120", "INVDND121",
+    "INVJPY123",
 }
 UNCLEAR = {
-    "INVNULL107", "INVRF108", "INVCANCEL109", "INVMULTI111", "INVNOORIG112",
+    "INVNULL107", "INVRF108", "INVMULTI111", "INVNOORIG112",
     "INVMISMATCH113", "INVZERO115", "INVNOMEMO116", "INVTWICE122", "INVUNIT124",
 }
 LEAVE = {
@@ -229,7 +230,7 @@ class SampleFilesTest(unittest.TestCase):
         self.assertEqual(found[0], "START TRANSACTION;")
         self.assertEqual(found[-1], "ROLLBACK;")
         updates = found[1:-1]
-        self.assertEqual(len(updates), 19)  # 10 memos, 9 payments
+        self.assertEqual(len(updates), 21)  # 11 memos, 10 payments
         for statement in updates:
             self.assertTrue(statement.startswith("UPDATE "), statement)
         lowered = " ".join(" ".join(found).lower().split())
@@ -286,7 +287,7 @@ class SampleFilesTest(unittest.TestCase):
             else:
                 self.assertEqual(status, before_memos[entity_id])
         expected = dict(before_totals)
-        expected.update({4101: 0, 4102: 20, 4103: 0, 4114: 0, 4117: 0, 4119: 0, 4120: 0, 4121: 34, 4123: 0})
+        expected.update({4101: 0, 4102: 20, 4103: 0, 4109: 0, 4114: 0, 4117: 0, 4119: 0, 4120: 0, 4121: 34, 4123: 0})
         self.assertEqual(totals, expected)
 
     def test_no_database_or_network_in_script(self):

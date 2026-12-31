@@ -18,6 +18,10 @@ UPDATE adyen_order_payment SET total_refunded = 20.0000 WHERE entity_id = 4102 A
 UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 103 AND pspreference = 'INVPART103' AND amount = 34.0000 AND status = 'COMPLETED';
 -- order 900000103: adyen_order_payment 4103 total_refunded 34.0000 minus refused 34.0000
 UPDATE adyen_order_payment SET total_refunded = 0.0000 WHERE entity_id = 4103 AND pspreference = 'INVPAY103' AND total_refunded = 34.0000;
+-- order 900000109: mark refused credit memo 109 as FAILED
+UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 109 AND pspreference = 'INVCANCEL109' AND amount = 18.5000 AND status = 'COMPLETED';
+-- order 900000109: adyen_order_payment 4109 total_refunded 18.5000 minus refused 18.5000
+UPDATE adyen_order_payment SET total_refunded = 0.0000 WHERE entity_id = 4109 AND pspreference = 'INVPAY109' AND total_refunded = 18.5000;
 -- order 900000114: mark refused credit memo 1141 as FAILED
 UPDATE adyen_creditmemo SET status = 'FAILED' WHERE entity_id = 1141 AND pspreference = 'INVPART114A' AND amount = 20.0000 AND status = 'COMPLETED';
 -- order 900000114: mark refused credit memo 1142 as FAILED

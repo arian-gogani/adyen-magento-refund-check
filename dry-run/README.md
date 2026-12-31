@@ -16,8 +16,8 @@ From 10.11.4 and 11.6.0 on, a REFUND_FAILED that arrives after a success is book
 
 `review.csv` gives every credit memo a verdict and a reason:
 
-- `safe`: Adyen refused the refund (one REFUND notification, `success` exactly `false`), the memo is `COMPLETED`, the amount is in the same unit as `total_refunded`, and `total_refunded` of the payment equals what its completed memos explain, so the refused amount was added exactly once.
-- `unclear`: the exports can not prove that. Examples: REFUND_FAILED after a success, the amount was added twice, a refund without a memo row, `success` spelled any other way than `true` or `false`, CANCEL_OR_REFUND, an empty reference. No line is written.
+- `safe`: Adyen refused the refund (one REFUND notification, `success` exactly `false`; for plugin 10.10.4, 10.11.2, 10.11.3, 11.3.2 and 11.5.0 also one CANCEL_OR_REFUND, `success` exactly `false`), the memo is `COMPLETED`, the amount is in the same unit as `total_refunded`, and `total_refunded` of the payment equals what its completed memos explain, so the refused amount was added exactly once.
+- `unclear`: the exports can not prove that. Examples: REFUND_FAILED after a success, the amount was added twice, a refund without a memo row, `success` spelled any other way than `true` or `false`, CANCEL_OR_REFUND on a version whose source was not read (10.11.4 and 11.6.0 are not released yet), an empty reference. No line is written.
 - `leave alone`: the refund succeeded, the memo is already `FAILED`, or it still waits for its webhook.
 
 `fix.sql` holds lines for safe rows only, each under a comment with the order number: the memo is set to `FAILED` and `total_refunded` is set to its exact new value. Each UPDATE matches only if the table still holds the exported values, so running it twice, or after the table changed, changes nothing. It is one transaction and ends in `ROLLBACK`.

@@ -8,7 +8,7 @@ row,amount,currency,order_state,memo_status,verdict,reason_code,look_up
 8,25.0000,EUR,complete,FAILED,leave alone,memo_already_failed,nothing
 9,12.0000,USD,processing,COMPLETED,unclear,success_empty:other,"Adyen Customer Area, this refund: refused or paid? The export leaves success empty."
 10,40.0000,EUR,processing,COMPLETED,unclear,refund_failed_event:refund_failed,Ask Adyen whether the shopper was paid before changing anything.
-11,18.5000,GBP,processing,COMPLETED,unclear,untested_event:other,"Adyen Customer Area, this refund: what happened to it? The event in the export is not a plain REFUND."
+11,18.5000,GBP,processing,COMPLETED,safe,refused_added_once:other,"Adyen Customer Area, this refund: is it refused, and did a later refund or a bank transfer pay the shopper?"
 12,not confirmed,EUR,processing,COMPLETED,leave alone,no_notification,nothing
 13,10.0000,EUR,processing,COMPLETED,unclear,several_notifications,"Adyen Customer Area, this refund: how often was it booked? Several notifications share its reference."
 14,14.0000,EUR,processing,COMPLETED,unclear,notification_original_reference_empty:insufficient_funds,"Adyen Customer Area, this refund: which payment does it belong to?"
