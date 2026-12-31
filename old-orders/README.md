@@ -54,6 +54,14 @@ Adyen's report [Modifications not processed](https://docs.adyen.com/reporting/mo
 - **Paid but cancelled:** the report does not show these, because nothing failed at Adyen. The payment succeeded and the shop cancelled its own order. File 3 finds them in one step. Without it you need Adyen's payment list and the shop's list of cancelled orders, matched by order number.
 - The report still works when the shop has deleted its old webhooks. These files do not.
 
+## Adyen Magento: CAPTURE failed, Transaction is expired, but the invoice is Paid
+
+Adyen's free report [Modifications not processed](https://docs.adyen.com/reporting/modifications-not-processed) lists every refused collection. `2_refused_collections.sql` adds only which ones the shop still shows as Paid. It was tested on invented rows only, never on a live shop. Before collecting again, check in Adyen whether the money came another way: a buyer must not be charged twice. Leave out orders that were returned, cancelled or refunded, or where a refund was asked for, because there the buyer owes nothing. Look for a try to refund in the credit memos and the order history.
+
+- **`Transaction is expired`**: the authorization expired before the capture. In the Adyen Customer Area you can try to re-authorise the payment, if the payment method is supported and you have the user role **Merchant re-authorise payments**. If you cannot, send another payment request or a payment link. Adyen does not guarantee the funds: the issuer can still refuse, and a chargeback is possible. You can not capture the expired authorization.
+
+- **`Insufficient balance on payment`**: the capture amount is more than the balance left from the authorization, for example EUR 0 after an expiry or a full cancel. Try resubmitting a capture for the remaining balance, if any. Adyen's page does not say whether re-authorisation helps for this reason. You can not capture more than the remaining balance.
+
 ## What it can not see
 
 Webhooks that never arrived or were deleted. Whether a confirmed card payment was collected or only held. Refunds paid outside Adyen, such as a bank transfer. Orders put on hold by hand.
